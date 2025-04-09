@@ -88,6 +88,14 @@ class Modele extends Observable {
         joueurs[tour].setActions(0);
     }
 
+    public void assecher(int i, int j){
+        if(plateau[i][j].getEtatInondation()){
+            plateau[i][j].setEtatInondation(false);
+            casesSeches++;
+        }
+        notifyObservers();
+    }
+
     public void mvmtJoueur(int dirX, int dirY){
         Joueur j = joueurs[tour];
         j.setX(j.getX()+dirX);
@@ -199,28 +207,86 @@ class VueCommandes extends JPanel {
     public VueCommandes(Modele modele) {
         this.modele = modele;
 
-        JButton boutonFinDeTour = new JButton("Fin de tour");
-        this.add(boutonFinDeTour);
-
         Controleur ctrl = new Controleur(modele);
-        boutonFinDeTour.addActionListener(ctrl);
-
-        this.addKeyListener(ctrl);
         this.setFocusable(true);
+        this.addKeyListener(ctrl);
+
+        this.setLayout(null);
+        this.setPreferredSize(new Dimension(300, 640));
+
+        JButton boutonFinDeTour = new JButton("Fin de tour");
+        boutonFinDeTour.setBounds(100, 60, 100, 40);
+        this.add(boutonFinDeTour);
+        boutonFinDeTour.addActionListener(e -> {
+            modele.inonder();
+            requestFocusInWindow();
+        });
+
+        JButton boutonAssecher = new JButton("Assécher");
+        boutonAssecher.setBounds(100,200, 100, 40);
+        this.add(boutonAssecher);
+        boutonAssecher.addActionListener(e -> {
+            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
+            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
+            modele.assecher(i, j);
+            requestFocusInWindow();
+        });
+
+        JButton boutonHaut = new JButton("↑");
+        boutonHaut.setBounds(100, 160, 100, 40);
+        this.add(boutonHaut);
+        boutonHaut.addActionListener(e -> {
+            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
+            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
+            if(i-1>=0){
+                modele.assecher(i-1, j);
+            }
+            requestFocusInWindow();
+        });
+
+        JButton boutonBas = new JButton("↓");
+        boutonBas.setBounds(100, 240, 100, 40);
+        this.add(boutonBas);
+        boutonBas.addActionListener(e -> {
+            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
+            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
+            if(i+1 < modele.TAILLE){
+                modele.assecher(i+1, j);
+            }
+            requestFocusInWindow();
+        });
+
+        JButton boutonDroit = new JButton("→");
+        boutonDroit.setBounds(200, 200, 100, 40);
+        this.add(boutonDroit);
+        boutonDroit.addActionListener(e -> {
+            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
+            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
+            if(j+1<modele.TAILLE){
+                modele.assecher(i, j+1);
+            }
+            requestFocusInWindow();
+        });
+
+        JButton boutonGauche = new JButton("←");
+        boutonGauche.setBounds(0, 200, 100, 40);
+        this.add(boutonGauche);
+        boutonGauche.addActionListener(e -> {
+            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
+            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
+            if(j-1>=0){
+                modele.assecher(i, j-1);
+            }
+            requestFocusInWindow();
+        });
     }
 }
 
 
-class Controleur implements ActionListener, KeyListener {
+class Controleur implements KeyListener {
     Modele modele;
 
     public Controleur(Modele modele) { this.modele = modele; }
-
-    public void actionPerformed(ActionEvent e) {
-        modele.inonder();
-        JButton boutonFinDeTour = (JButton) e.getSource();
-        boutonFinDeTour.setFocusable(false);
-    }
 
     public void keyPressed(KeyEvent e){
         Joueur j = modele.getJoueur(modele.getTour());
