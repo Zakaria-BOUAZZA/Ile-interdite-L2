@@ -44,12 +44,12 @@ public class IleInterdite {
 class Modele extends Observable {
     public static final int TAILLE=6;
     private Case[][] plateau;
-    private int casesSeches, tour;
+    private int casesSauvables, tour;
     private Joueur[] joueurs;
 
     public Modele() {
         plateau = new Case[TAILLE][TAILLE];
-        casesSeches = 36;
+        casesSauvables = 36;
         joueurs = new Joueur[2];
         joueurs[0] = new Joueur(45, 45);
         joueurs[1] = new Joueur(85, 45);
@@ -66,19 +66,20 @@ class Modele extends Observable {
     public int getTour() { return tour;}
 
     public void inonder() {
-        if(casesSeches>=3) {
+        if(casesSauvables>=3) {
             int count = 0;
             while (count < 3) {
                 Random r = new Random();
                 int i = r.nextInt(TAILLE);
                 int j = r.nextInt(TAILLE);
-                if (! plateau[i][j].getEtatInondation()) {
+                if (plateau[i][j].getNiveauEau()<10) {
                     count++;
-                    plateau[i][j].setEtatInondation(true);
-                    casesSeches--;
+                    plateau[i][j].setNiveauEau(plateau[i][j].getNiveauEau()+2);
+                    if(plateau[i][j].getNiveauEau()==10){
+                        casesSauvables--;
+                    }
                 }
             }
-            notifyObservers();
         }
         if(tour==joueurs.length-1){
             tour = 0;
@@ -86,12 +87,13 @@ class Modele extends Observable {
             tour++;
         }
         joueurs[tour].setActions(0);
+        notifyObservers();
     }
 
     public void assecher(int i, int j){
-        if(plateau[i][j].getEtatInondation()){
-            plateau[i][j].setEtatInondation(false);
-            casesSeches++;
+        if(plateau[i][j].getNiveauEau()<10 && plateau[i][j].getNiveauEau()>0){
+            plateau[i][j].setNiveauEau(plateau[i][j].getNiveauEau()-2);
+            joueurs[tour].setActions(joueurs[tour].getActions()+1);
         }
         notifyObservers();
     }
@@ -107,20 +109,20 @@ class Modele extends Observable {
 
 
 class Case {
-    protected boolean etatInondation;
+    protected int niveauEau;
     private final int x, y;
 
     public Case(int x, int y) {
-        this.etatInondation = false;
+        this.niveauEau = 0;
         this.x = x;
         this.y = y;
     }
 
     public int getX(){return x;}
     public int getY(){return y;}
-    public boolean getEtatInondation(){return etatInondation;}
+    public int getNiveauEau(){return niveauEau;}
 
-    public void setEtatInondation(boolean b){etatInondation=b;}
+    public void setNiveauEau(int n){niveauEau=n;}
 }
 
 
@@ -185,7 +187,9 @@ class VuePlateau extends JPanel implements Observer {
         for (int i = 0; i < Modele.TAILLE; i++) {
             for (int j = 0; j < Modele.TAILLE; j++) {
                 Case c = modele.getCase(i, j);
-                if(c.getEtatInondation()){
+                if(c.getNiveauEau()==10) {
+                    g.setColor(Color.RED);
+                }else if(c.getNiveauEau()>0){
                     g.setColor(Color.BLUE);
                 }else{
                     g.setColor(Color.WHITE);
@@ -201,11 +205,12 @@ class VuePlateau extends JPanel implements Observer {
 }
 
 
-class VueCommandes extends JPanel {
+class VueCommandes extends JPanel implements Observer{
     private Modele modele;
 
     public VueCommandes(Modele modele) {
         this.modele = modele;
+        modele.addObserver(this);
 
         Controleur ctrl = new Controleur(modele);
         this.setFocusable(true);
@@ -215,7 +220,7 @@ class VueCommandes extends JPanel {
         this.setPreferredSize(new Dimension(300, 640));
 
         JButton boutonFinDeTour = new JButton("Fin de tour");
-        boutonFinDeTour.setBounds(100, 60, 100, 40);
+        boutonFinDeTour.setBounds(100, 110, 100, 40);
         this.add(boutonFinDeTour);
         boutonFinDeTour.addActionListener(e -> {
             modele.inonder();
@@ -223,62 +228,72 @@ class VueCommandes extends JPanel {
         });
 
         JButton boutonAssecher = new JButton("Assécher");
-        boutonAssecher.setBounds(100,200, 100, 40);
+        boutonAssecher.setBounds(100,250, 100, 40);
         this.add(boutonAssecher);
         boutonAssecher.addActionListener(e -> {
-            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
-            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            modele.assecher(i, j);
+            if(modele.getJoueur(modele.getTour()).getActions()<3) {
+                int i = (modele.getJoueur(modele.getTour()).getY() - 30) / 100;
+                int j = (modele.getJoueur(modele.getTour()).getX() - 30) / 100;
+                modele.assecher(i, j);
+            }
             requestFocusInWindow();
         });
 
         JButton boutonHaut = new JButton("↑");
-        boutonHaut.setBounds(100, 160, 100, 40);
+        boutonHaut.setBounds(100, 210, 100, 40);
         this.add(boutonHaut);
         boutonHaut.addActionListener(e -> {
             int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
             int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(i-1>=0){
+            if(i-1>=0 && modele.getJoueur(modele.getTour()).getActions()<3){
                 modele.assecher(i-1, j);
             }
             requestFocusInWindow();
         });
 
         JButton boutonBas = new JButton("↓");
-        boutonBas.setBounds(100, 240, 100, 40);
+        boutonBas.setBounds(100, 290, 100, 40);
         this.add(boutonBas);
         boutonBas.addActionListener(e -> {
             int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
             int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(i+1 < modele.TAILLE){
+            if(i+1 < modele.TAILLE && modele.getJoueur(modele.getTour()).getActions()<3){
                 modele.assecher(i+1, j);
             }
             requestFocusInWindow();
         });
 
         JButton boutonDroit = new JButton("→");
-        boutonDroit.setBounds(200, 200, 100, 40);
+        boutonDroit.setBounds(200, 250, 100, 40);
         this.add(boutonDroit);
         boutonDroit.addActionListener(e -> {
             int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
             int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(j+1<modele.TAILLE){
+            if(j+1<modele.TAILLE && modele.getJoueur(modele.getTour()).getActions()<3){
                 modele.assecher(i, j+1);
             }
             requestFocusInWindow();
         });
 
         JButton boutonGauche = new JButton("←");
-        boutonGauche.setBounds(0, 200, 100, 40);
+        boutonGauche.setBounds(0, 250, 100, 40);
         this.add(boutonGauche);
         boutonGauche.addActionListener(e -> {
             int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
             int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(j-1>=0){
+            if(j-1>=0 && modele.getJoueur(modele.getTour()).getActions()<3){
                 modele.assecher(i, j-1);
             }
             requestFocusInWindow();
         });
+    }
+
+    public void update(){repaint();}
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.drawString("Tour : joueur n°"+modele.getTour(), 100, 40);
+        g.drawString("Nb actions restantes : "+(3-modele.getJoueur(modele.getTour()).getActions()), 80, 60);
     }
 }
 
