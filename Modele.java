@@ -1,3 +1,5 @@
+import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.Random;
 
 public class Modele extends Observable {
@@ -10,12 +12,30 @@ public class Modele extends Observable {
         plateau = new Case[TAILLE][TAILLE];
         casesSauvables = 36;
         joueurs = new Joueur[2];
-        joueurs[0] = new Joueur(45, 45);
-        joueurs[1] = new Joueur(85, 45);
+        joueurs[0] = new Joueur(35, 35);
+        joueurs[1] = new Joueur(90, 35);
         tour = 0;
         for(int i=0; i<TAILLE; i++) {
             for(int j=0; j<TAILLE; j++) {
-                plateau[i][j] = new Case(30+j*100, 30+i*100);
+                plateau[i][j] = new Case(15+j*115, 15+i*115);
+            }
+        }
+        // Temples
+        int count=0;
+        Random rand = new Random();
+        while(count<4){
+            int i = rand.nextInt(TAILLE), j = rand.nextInt(TAILLE);
+            plateau[i][j].setArtefact(TypeArtefact.values()[count]);
+            plateau[i][j].setTypeCase(TypeCase.TEMPLE);
+            count++;
+        }
+        // Héliport
+        count=0;
+        while(count<1){
+            int i = rand.nextInt(TAILLE), j = rand.nextInt(TAILLE);
+            if(plateau[i][j].getTypeCase()!=TypeCase.TEMPLE) {
+                plateau[i][j].setTypeCase(TypeCase.HELIPORT);
+                count++;
             }
         }
     }
@@ -31,11 +51,13 @@ public class Modele extends Observable {
                 Random r = new Random();
                 int i = r.nextInt(TAILLE);
                 int j = r.nextInt(TAILLE);
-                if (plateau[i][j].getNiveauEau()<10) {
+                if (! plateau[i][j].estSubmergee()) {
                     count++;
-                    plateau[i][j].setNiveauEau(plateau[i][j].getNiveauEau()+2);
-                    if(plateau[i][j].getNiveauEau()==10){
+                    if(plateau[i][j].estInondee()) {
+                        plateau[i][j].submerge();
                         casesSauvables--;
+                    }else{
+                        plateau[i][j].inonde();
                     }
                 }
             }
@@ -49,9 +71,20 @@ public class Modele extends Observable {
         notifyObservers();
     }
 
+    public void chercheCle(){
+        joueurs[tour].pioche();
+        if(tour==joueurs.length-1){
+            tour = 0;
+        }else {
+            tour++;
+        }
+        joueurs[tour].setActions(0);
+        notifyObservers();
+    }
+
     public void assecher(int i, int j){
-        if(plateau[i][j].getNiveauEau()<10 && plateau[i][j].getNiveauEau()>0){
-            plateau[i][j].setNiveauEau(plateau[i][j].getNiveauEau()-2);
+        if(!plateau[i][j].estSubmergee()){
+            plateau[i][j].asseche();
             joueurs[tour].setActions(joueurs[tour].getActions()+1);
         }
         notifyObservers();
@@ -64,41 +97,102 @@ public class Modele extends Observable {
         j.setActions(j.getActions()+1);
         notifyObservers();
     }
+
+    public void recupererArtefact(){
+        int i = (joueurs[tour].getY() - 30) / 100;
+        int j = (joueurs[tour].getX() - 30) / 100;
+        TypeArtefact artefact = plateau[i][j].getArtefact();
+        if(artefact!=null && joueurs[tour].echange(artefact)){
+            joueurs[tour].addArtefact(artefact);
+        }
+        notifyObservers();
+    }
 }
 
+enum TypeArtefact{AIR, EAU, TERRE, FEU}
+enum TypeCase{TEMPLE, BASIQUE, HELIPORT}
 
 class Case {
-    protected int niveauEau;
+    protected boolean inondee, submergee;
     private final int x, y;
+    private TypeArtefact artefact;
+    private TypeCase typeCase;
+    private int n;
 
     public Case(int x, int y) {
-        this.niveauEau = 0;
+        this.inondee = false;
+        this.submergee = false;
         this.x = x;
         this.y = y;
+        artefact = null;
+        typeCase = TypeCase.BASIQUE;
+        Random rand = new Random();
+        n = rand.nextInt(5);
     }
 
     public int getX(){return x;}
     public int getY(){return y;}
-    public int getNiveauEau(){return niveauEau;}
+    public boolean estInondee(){return inondee;}
+    public boolean estSubmergee() {return submergee;}
 
-    public void setNiveauEau(int n){niveauEau=n;}
+    public TypeArtefact getArtefact(){return artefact;}
+    public int getN(){return n;}
+    public TypeCase getTypeCase(){return typeCase;}
+
+    public void asseche(){inondee = false;}
+
+    public void submerge(){
+        submergee = true;
+        inondee = false;
+    }
+
+    public void inonde(){inondee = true;}
+
+    public void setArtefact(TypeArtefact a){artefact=a;}
+    public void setTypeCase(TypeCase c){typeCase = c;}
 }
 
 
 class Joueur{
     private int x, y, actions;
+    private ArrayList<TypeArtefact> clefs, artefacts;
 
     public Joueur(int x, int y){
         this.x = x;
         this.y = y;
         actions = 0;
+        clefs = new ArrayList<>();
+        artefacts = new ArrayList<>();
     }
 
     public int getX(){return x;}
     public int getY(){return y;}
     public int getActions(){return actions;}
+    public ArrayList<TypeArtefact> getClefs(){return clefs;}
+    public ArrayList<TypeArtefact> getArtefacts(){return artefacts;}
 
     public void setX(int x){this.x=x;}
     public void setY(int y){this.y=y;}
     public void setActions(int actions){this.actions=actions;}
+
+    public void pioche(){
+        Random rand = new Random();
+        if(rand.nextBoolean()){
+            int i = rand.nextInt(4);
+            clefs.add(TypeArtefact.values()[i]);
+        }
+    }
+
+    public boolean echange(TypeArtefact a){
+        for(int i=0; i<clefs.size(); i++){
+            if(clefs.get(i)==a){
+                clefs.remove(i);
+                actions++;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void addArtefact(TypeArtefact a){artefacts.add(a);}
 }
