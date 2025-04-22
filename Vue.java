@@ -20,6 +20,7 @@ public class Vue {
         frame.add(commandes);
         joueurs = new VueJoueurs(modele);
         frame.add(joueurs);
+        new VueFin(modele, frame);
 
         frame.pack();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -33,11 +34,8 @@ class VuePlateau extends JPanel implements Observer {
 
     public VuePlateau(Modele modele) {
         this.modele = modele;
-
         modele.addObserver(this);
-
-        Dimension dim = new Dimension(720, 750);
-        this.setPreferredSize(dim);
+        this.setPreferredSize(new Dimension(720, 750));
     }
 
     public void update() { repaint(); }
@@ -47,25 +45,19 @@ class VuePlateau extends JPanel implements Observer {
         for (int i = 0; i < Modele.TAILLE; i++) {
             for (int j = 0; j < Modele.TAILLE; j++) {
                 Case c = modele.getCase(i, j);
-                if(c.estSubmergee()) {
-                    g.setColor(Color.RED);
-                }else if(c.estInondee()){
-                    g.setColor(Color.BLUE);
-                }else{
-                    g.setColor(Color.WHITE);
-                }
+                String chr = c.getImage();
                 if(c.getArtefact()==TypeArtefact.TERRE) {
-                    g.drawImage(new ImageIcon("Temple_de_terre.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_terre.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.AIR) {
-                    g.drawImage(new ImageIcon("Temple_de_l'air.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_l'air.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.EAU) {
-                    g.drawImage(new ImageIcon("Temple_de_l'eau.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_l'eau.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.FEU) {
-                    g.drawImage(new ImageIcon("Temple_de_feu.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_feu.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getTypeCase()==TypeCase.HELIPORT){
-                    g.drawImage(new ImageIcon("Héliport.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Héliport.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else{
-                    g.drawImage(new ImageIcon(c.getN()+".png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon(chr+".png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }
             }
         }
@@ -112,13 +104,15 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        Joueur joueur = modele.getJoueur(modele.getTour());
+
         JButton boutonAssecher = new JButton("Assécher");
         boutonAssecher.setBounds(100,350, 100, 40);
         this.add(boutonAssecher);
         boutonAssecher.addActionListener(e -> {
             if(modele.getJoueur(modele.getTour()).getActions()<3) {
-                int i = (modele.getJoueur(modele.getTour()).getY() - 30) / 100;
-                int j = (modele.getJoueur(modele.getTour()).getX() - 30) / 100;
+                int i = (joueur.getY() - 15) / 115;
+                int j = (joueur.getX() - 15) / 115;
                 modele.assecher(i, j);
             }
             requestFocusInWindow();
@@ -128,9 +122,9 @@ class VueCommandes extends JPanel implements Observer{
         boutonHaut.setBounds(100, 310, 100, 40);
         this.add(boutonHaut);
         boutonHaut.addActionListener(e -> {
-            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
-            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(i-1>=0 && modele.getJoueur(modele.getTour()).getActions()<3){
+            int i = (joueur.getY()-15)/115;
+            int j = (joueur.getX()-15)/115;
+            if(i-1>=0 && joueur.getActions()<3){
                 modele.assecher(i-1, j);
             }
             requestFocusInWindow();
@@ -140,9 +134,9 @@ class VueCommandes extends JPanel implements Observer{
         boutonBas.setBounds(100, 390, 100, 40);
         this.add(boutonBas);
         boutonBas.addActionListener(e -> {
-            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
-            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(i+1 < modele.TAILLE && modele.getJoueur(modele.getTour()).getActions()<3){
+            int i = (joueur.getY()-15)/115;
+            int j = (joueur.getX()-15)/115;
+            if(i+1 < modele.TAILLE && joueur.getActions()<3){
                 modele.assecher(i+1, j);
             }
             requestFocusInWindow();
@@ -152,9 +146,9 @@ class VueCommandes extends JPanel implements Observer{
         boutonDroit.setBounds(200, 350, 100, 40);
         this.add(boutonDroit);
         boutonDroit.addActionListener(e -> {
-            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
-            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(j+1<modele.TAILLE && modele.getJoueur(modele.getTour()).getActions()<3){
+            int i = (joueur.getY()-15)/115;
+            int j = (joueur.getX()-15)/115;
+            if(j+1<modele.TAILLE && joueur.getActions()<3){
                 modele.assecher(i, j+1);
             }
             requestFocusInWindow();
@@ -164,9 +158,9 @@ class VueCommandes extends JPanel implements Observer{
         boutonGauche.setBounds(0, 350, 100, 40);
         this.add(boutonGauche);
         boutonGauche.addActionListener(e -> {
-            int i = (modele.getJoueur(modele.getTour()).getY()-30)/100;
-            int j = (modele.getJoueur(modele.getTour()).getX()-30)/100;
-            if(j-1>=0 && modele.getJoueur(modele.getTour()).getActions()<3){
+            int i = (joueur.getY()-15)/115;
+            int j = (joueur.getX()-15)/115;
+            if(j-1>=0 && joueur.getActions()<3){
                 modele.assecher(i, j-1);
             }
             requestFocusInWindow();
@@ -191,7 +185,6 @@ class VueJoueurs extends JPanel implements Observer{
         this.modele = modele;
         modele.addObserver(this);
         this.setLayout(null);
-
         this.setPreferredSize(new Dimension(490, 640));
     }
 
@@ -219,12 +212,59 @@ class VueJoueurs extends JPanel implements Observer{
             }
         }
 
-        g.drawString("Artefacts du joueur en surbrillance :", 25, 240);
+        g.drawString("Artefacts du joueur en surbrillance :", 25, 340);
+        x=25;
+        y=350;
         for(int i=0; i<modele.getJoueur(modele.getTour()).getArtefacts().size(); i++) {
-            g.setColor(Color.WHITE);
-            g.fillRect(25+100*i, 250, 80, 80);
-            g.setColor(Color.BLACK);
-            //g.drawString(modele.getJoueur(modele.getTour()).getArtefacts().get(i), 30+100*i, 290);
+            if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.FEU){
+                g.drawImage(new ImageIcon("Artefact_de_feu.png").getImage(), x, y, 110, 110, this);
+            }else if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.AIR){
+                g.drawImage(new ImageIcon("Artefact_de_l'air.png").getImage(), x, y, 110, 110, this);
+            }else if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.TERRE){
+                g.drawImage(new ImageIcon("Artefact_de_terre.png").getImage(), x, y, 110, 110, this);
+            }else{
+                g.drawImage(new ImageIcon("Artefact_de_l'eau.png").getImage(), x, y, 110, 110, this);
+            }
+            if(x==370){
+                x=25; y+=115;
+            }else{
+                x+=115;
+            }
+        }
+    }
+}
+
+
+class VueFin extends JPanel implements Observer{
+    private Modele modele;
+    private JFrame frame;
+    private boolean fin;
+
+    public VueFin(Modele modele, JFrame frame) {
+        this.modele = modele;
+        modele.addObserver(this);
+        this.setPreferredSize(new Dimension(1510,2030));
+        this.frame=frame;
+        fin=false;
+    }
+
+    public void update(){
+        if(!fin && (modele.perte()||modele.victoire())){
+            fin = true;
+            frame.getContentPane().removeAll();
+            frame.add(this);
+            frame.revalidate();
+            frame.repaint();
+        }
+    }
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        if(modele.perte()) {
+            g.drawImage(new ImageIcon("Partie_perdue.png").getImage(), 0, 0, 1510, 750, this);
+        }
+        if(modele.victoire()){
+            g.drawImage(new ImageIcon("Partie_gagnée.png").getImage(), 0, 0, 1510, 750, this);
         }
     }
 }

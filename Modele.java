@@ -5,12 +5,11 @@ import java.util.Random;
 public class Modele extends Observable {
     public static final int TAILLE=6;
     private Case[][] plateau;
-    private int casesSauvables, tour;
+    private int tour;
     private Joueur[] joueurs;
 
     public Modele() {
         plateau = new Case[TAILLE][TAILLE];
-        casesSauvables = 36;
         joueurs = new Joueur[2];
         joueurs[0] = new Joueur(35, 35);
         joueurs[1] = new Joueur(90, 35);
@@ -45,21 +44,18 @@ public class Modele extends Observable {
     public int getTour() { return tour;}
 
     public void inonder() {
-        if(casesSauvables>=3) {
-            int count = 0;
-            while (count < 3) {
-                Random r = new Random();
-                int i = r.nextInt(TAILLE);
-                int j = r.nextInt(TAILLE);
-                if (! plateau[i][j].estSubmergee()) {
-                    count++;
-                    if(plateau[i][j].estInondee()) {
-                        plateau[i][j].submerge();
-                        casesSauvables--;
-                    }else{
-                        plateau[i][j].inonde();
-                    }
-                }
+        int count = 0;
+        while (count < 3) {
+            Random r = new Random();
+            int i = r.nextInt(TAILLE);
+            int j = r.nextInt(TAILLE);
+            count++;
+            if(plateau[i][j].estInondee() || plateau[i][j].estSubmergee()) {
+                plateau[i][j].submerge();
+                plateau[i][j].setImage(2);
+            }else{
+                plateau[i][j].inonde();
+                plateau[i][j].setImage(1);
             }
         }
         if(tour==joueurs.length-1){
@@ -85,6 +81,7 @@ public class Modele extends Observable {
     public void assecher(int i, int j){
         if(!plateau[i][j].estSubmergee()){
             plateau[i][j].asseche();
+            plateau[i][j].setImage(0);
             joueurs[tour].setActions(joueurs[tour].getActions()+1);
         }
         notifyObservers();
@@ -99,13 +96,43 @@ public class Modele extends Observable {
     }
 
     public void recupererArtefact(){
-        int i = (joueurs[tour].getY() - 30) / 100;
-        int j = (joueurs[tour].getX() - 30) / 100;
+        int i = (joueurs[tour].getY() - 15) / 115;
+        int j = (joueurs[tour].getX() - 15) / 115;
         TypeArtefact artefact = plateau[i][j].getArtefact();
         if(artefact!=null && joueurs[tour].echange(artefact)){
             joueurs[tour].addArtefact(artefact);
         }
         notifyObservers();
+    }
+
+    public boolean perte(){
+        for(int i=0; i<joueurs.length; i++){
+            int j = (joueurs[i].getY() - 15) / 115;
+            int k = (joueurs[i].getX() - 15) / 115;
+            if(plateau[j][k].estSubmergee()){return true;}
+        }
+        for(int i=0; i<TAILLE; i++) {
+            for(int j=0; j<TAILLE; j++) {
+                if(plateau[i][j].getTypeCase()==TypeCase.HELIPORT && plateau[i][j].estSubmergee()){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    public boolean victoire(){
+        for(int i=0; i<TAILLE; i++) {
+            for(int j=0; j<TAILLE; j++) {
+                if(plateau[i][j].getTypeCase()==TypeCase.HELIPORT){
+                    for(int z=0; z<joueurs.length; z++){
+                        int l = (joueurs[z].getY() - 15) / 115;
+                        int m = (joueurs[z].getX() - 15) / 115;
+                        if(l!=i || m!=j || joueurs[z].getArtefacts().size()<4){return false;}
+                    }
+                }
+            }
+        }
+        return true;
     }
 }
 
@@ -117,7 +144,7 @@ class Case {
     private final int x, y;
     private TypeArtefact artefact;
     private TypeCase typeCase;
-    private int n;
+    private String image;
 
     public Case(int x, int y) {
         this.inondee = false;
@@ -127,7 +154,7 @@ class Case {
         artefact = null;
         typeCase = TypeCase.BASIQUE;
         Random rand = new Random();
-        n = rand.nextInt(5);
+        image = rand.nextInt(6)+"0";
     }
 
     public int getX(){return x;}
@@ -136,7 +163,7 @@ class Case {
     public boolean estSubmergee() {return submergee;}
 
     public TypeArtefact getArtefact(){return artefact;}
-    public int getN(){return n;}
+    public String getImage(){return image;}
     public TypeCase getTypeCase(){return typeCase;}
 
     public void asseche(){inondee = false;}
@@ -150,6 +177,7 @@ class Case {
 
     public void setArtefact(TypeArtefact a){artefact=a;}
     public void setTypeCase(TypeCase c){typeCase = c;}
+    public void setImage(int n){image = ""+image.charAt(0)+n;}
 }
 
 
