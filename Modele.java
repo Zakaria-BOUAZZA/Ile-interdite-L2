@@ -10,9 +10,11 @@ public class Modele extends Observable {
 
     public Modele() {
         plateau = new Case[TAILLE][TAILLE];
-        joueurs = new Joueur[2];
-        joueurs[0] = new Joueur(35, 35);
-        joueurs[1] = new Joueur(90, 35);
+        joueurs = new Joueur[4];
+        joueurs[0] = new Joueur(15, 15);
+        joueurs[1] = new Joueur(70, 15);
+        joueurs[2] = new Joueur(15, 70);
+        joueurs[3] = new Joueur(70, 70);
         tour = 0;
         for(int i=0; i<TAILLE; i++) {
             for(int j=0; j<TAILLE; j++) {
@@ -134,6 +136,8 @@ public class Modele extends Observable {
         }
         return true;
     }
+
+    public int getNbJoueurs(){return joueurs.length;}
 }
 
 enum TypeArtefact{AIR, EAU, TERRE, FEU}

@@ -47,24 +47,28 @@ class VuePlateau extends JPanel implements Observer {
                 Case c = modele.getCase(i, j);
                 String chr = c.getImage();
                 if(c.getArtefact()==TypeArtefact.TERRE) {
-                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_terre.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_terre.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.AIR) {
-                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_l'air.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_l'air.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.EAU) {
-                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_l'eau.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_l'eau.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.FEU) {
-                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Temple_de_feu.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_feu.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else if(c.getTypeCase()==TypeCase.HELIPORT){
-                    g.drawImage(new ImageIcon(chr.charAt(1)+"_Héliport.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Héliport.png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }else{
-                    g.drawImage(new ImageIcon(chr+".png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_basiques/"+chr+".png").getImage(), c.getX(), c.getY(), 110, 110, this);
                 }
             }
         }
-        g.setColor(Color.BLACK);
-        g.fillOval(modele.getJoueur(0).getX(),modele.getJoueur(0).getY(), 15, 15);
-        g.setColor(Color.GREEN);
-        g.fillOval(modele.getJoueur(1).getX(),modele.getJoueur(1).getY(), 15, 15);
+        for(int i=0; i< modele.getNbJoueurs(); i++){
+            Joueur j = modele.getJoueur(i);
+            if(modele.getTour()==i){
+                g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+"_surbrillant.png").getImage(), j.getX(), j.getY(), 55, 55, this);
+            }else{
+                g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+".png").getImage(), j.getX(), j.getY(), 55, 55, this);
+            }
+        }
     }
 }
 
@@ -197,13 +201,13 @@ class VueJoueurs extends JPanel implements Observer{
         int x=25, y=50;
         for(int i=0; i<modele.getJoueur(modele.getTour()).getClefs().size(); i++) {
             if(modele.getJoueur(modele.getTour()).getClefs().get(i) == TypeArtefact.FEU){
-                g.drawImage(new ImageIcon("Clef_de_feu.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_clefs/Clef_de_feu.png").getImage(), x, y, 110, 110, this);
             }else if(modele.getJoueur(modele.getTour()).getClefs().get(i) == TypeArtefact.AIR){
-                g.drawImage(new ImageIcon("Clef_de_l'air.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_clefs/Clef_de_l'air.png").getImage(), x, y, 110, 110, this);
             }else if(modele.getJoueur(modele.getTour()).getClefs().get(i) == TypeArtefact.TERRE){
-                g.drawImage(new ImageIcon("Clef_de_terre.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_clefs/Clef_de_terre.png").getImage(), x, y, 110, 110, this);
             }else{
-                g.drawImage(new ImageIcon("Clef_de_l'eau.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_clefs/Clef_de_l'eau.png").getImage(), x, y, 110, 110, this);
             }
             if(x==370){
                 x=25; y+=115;
@@ -217,13 +221,13 @@ class VueJoueurs extends JPanel implements Observer{
         y=350;
         for(int i=0; i<modele.getJoueur(modele.getTour()).getArtefacts().size(); i++) {
             if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.FEU){
-                g.drawImage(new ImageIcon("Artefact_de_feu.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_artefacts/Artefact_de_feu.png").getImage(), x, y, 110, 110, this);
             }else if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.AIR){
-                g.drawImage(new ImageIcon("Artefact_de_l'air.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_artefacts/Artefact_de_l'air.png").getImage(), x, y, 110, 110, this);
             }else if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.TERRE){
-                g.drawImage(new ImageIcon("Artefact_de_terre.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_artefacts/Artefact_de_terre.png").getImage(), x, y, 110, 110, this);
             }else{
-                g.drawImage(new ImageIcon("Artefact_de_l'eau.png").getImage(), x, y, 110, 110, this);
+                g.drawImage(new ImageIcon("Images_artefacts/Artefact_de_l'eau.png").getImage(), x, y, 110, 110, this);
             }
             if(x==370){
                 x=25; y+=115;
