@@ -143,7 +143,7 @@ public class Modele extends Observable {
         if(y>=15&&y<=125 ||y>=130&&y<=240 ||y>=245&&y<=355 ||y>=360&&y<=470 ||y>=475&&y<=585 ||y>=590&&y<=700) {
             i=(y-15)/115;
         }
-        if(i!=-1&&j!=-1){curseur = plateau[j][i];}
+        if(i!=-1&&j!=-1){curseur = plateau[i][j];}
         notifyObservers();
     }
 
@@ -174,21 +174,15 @@ public class Modele extends Observable {
     }
 
     public void utiliserHelico(){
-        for(int i=0; i<joueurs.length; i++){
-            if(curseur!=null && !curseur.estSubmergee() && joueurs[tour].getHelico()>0 && joueurs[tour].getCase()==joueurs[i].getCase() &&
-                    (joueurs[tour].sauveur() || tour==i)) {
-                if(i==0){
-                    joueurs[i].setCase(curseur);
-                }else if(i==1) {
-                    joueurs[i].setCase(curseur);
-                }else if(i==2){
-                    joueurs[i].setCase(curseur);
-                } else {
+        Case depart = joueurs[tour].getCase();
+        if(curseur!=null && !curseur.estSubmergee() && joueurs[tour].getHelico()>0){
+            for(int i=0; i<joueurs.length; i++){
+                if(depart==joueurs[i].getCase() && (joueurs[tour].sauveur() || tour==i)) {
                     joueurs[i].setCase(curseur);
                 }
             }
+            joueurs[tour].consommeHelico();
         }
-        joueurs[tour].consommeHelico();
         curseur = null;
         notifyObservers();
     }

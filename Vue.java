@@ -77,7 +77,7 @@ class VuePlateau extends JPanel implements Observer {
         if(modele.getCurseur()!=null){
             Case c = modele.getCurseur();
             g.setColor(Color.BLACK);
-            g.drawRect(15+115*c.getX(), 15+115*c.getY(), 110, 110);
+            g.drawRect(15+115*c.getY(), 15+115*c.getX(), 110, 110);
         }
     }
 }
