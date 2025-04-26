@@ -34,6 +34,7 @@ class VuePlateau extends JPanel implements Observer {
 
     public VuePlateau(Modele modele) {
         this.modele = modele;
+        this.addMouseListener(new Bonus(modele));
         modele.addObserver(this);
         this.setPreferredSize(new Dimension(720, 750));
     }
@@ -47,27 +48,36 @@ class VuePlateau extends JPanel implements Observer {
                 Case c = modele.getCase(i, j);
                 String chr = c.getImage();
                 if(c.getArtefact()==TypeArtefact.TERRE) {
-                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_terre.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_terre.png").getImage(), 15+115*c.getY(), 15+115*c.getX(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.AIR) {
-                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_l'air.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_l'air.png").getImage(), 15+115*c.getY(), 15+115*c.getX(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.EAU) {
-                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_l'eau.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_l'eau.png").getImage(), 15+115*c.getY(), 15+115*c.getX(), 110, 110, this);
                 }else if(c.getArtefact()==TypeArtefact.FEU) {
-                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_feu.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Temple_de_feu.png").getImage(), 15+115*c.getY(), 15+115*c.getX(), 110, 110, this);
                 }else if(c.getTypeCase()==TypeCase.HELIPORT){
-                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Héliport.png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_spéciales/"+chr.charAt(1)+"_Héliport.png").getImage(), 15+115*c.getY(), 15+115*c.getX(), 110, 110, this);
                 }else{
-                    g.drawImage(new ImageIcon("Images_cases_basiques/"+chr+".png").getImage(), c.getX(), c.getY(), 110, 110, this);
+                    g.drawImage(new ImageIcon("Images_cases_basiques/"+chr+".png").getImage(), 15+115*c.getY(), 15+115*c.getX(), 110, 110, this);
                 }
             }
         }
+        int decX=15, decY=15;
         for(int i=0; i< modele.getNbJoueurs(); i++){
+            if(i==1){decY+=55;}
+            if(i==2){decY-=55;decX+=55;}
+            if(i==3){decY+=55;}
             Joueur j = modele.getJoueur(i);
             if(modele.getTour()==i){
-                g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+"_surbrillant.png").getImage(), j.getX(), j.getY(), 55, 55, this);
+                g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+"_surbrillant.png").getImage(), 115*j.getCase().getY()+decY, 115*j.getCase().getX()+decX, 55, 55, this);
             }else{
-                g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+".png").getImage(), j.getX(), j.getY(), 55, 55, this);
+                g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+".png").getImage(), 115*j.getCase().getY()+decY, 115*j.getCase().getX()+decX, 55, 55, this);
             }
+        }
+        if(modele.getCurseur()!=null){
+            Case c = modele.getCurseur();
+            g.setColor(Color.BLACK);
+            g.drawRect(15+115*c.getX(), 15+115*c.getY(), 110, 110);
         }
     }
 }
@@ -85,23 +95,26 @@ class VueCommandes extends JPanel implements Observer{
         this.addKeyListener(ctrl);
 
         this.setLayout(null);
-        this.setPreferredSize(new Dimension(300, 640));
+        this.setPreferredSize(new Dimension(300, 750));
 
         JButton boutonFinDeTour = new JButton("Fin de tour");
-        boutonFinDeTour.setBounds(100, 110, 100, 40);
+        boutonFinDeTour.setBounds(100, 85, 100, 40);
         this.add(boutonFinDeTour);
         boutonFinDeTour.addActionListener(e -> {
             Random rand = new Random();
-            if(rand.nextBoolean()) {
+            int i = rand.nextInt(3);
+            if(i==0) {
                 modele.chercheCle();
-            }else{
+            }else if(i==1){
                 modele.inonder();
+            }else{
+                modele.actionSpeciales();
             }
             requestFocusInWindow();
         });
 
         JButton recupArtefact = new JButton("Récupérer un artefact");
-        recupArtefact.setBounds(60, 210, 175, 40);
+        recupArtefact.setBounds(60, 160, 175, 40);
         this.add(recupArtefact);
         recupArtefact.addActionListener(e -> {
             modele.recupererArtefact();
@@ -111,62 +124,89 @@ class VueCommandes extends JPanel implements Observer{
         Joueur joueur = modele.getJoueur(modele.getTour());
 
         JButton boutonAssecher = new JButton("Assécher");
-        boutonAssecher.setBounds(100,350, 100, 40);
+        boutonAssecher.setBounds(100,275, 100, 40);
         this.add(boutonAssecher);
         boutonAssecher.addActionListener(e -> {
-            if(modele.getJoueur(modele.getTour()).getActions()<3) {
-                int i = (joueur.getY() - 15) / 115;
-                int j = (joueur.getX() - 15) / 115;
-                modele.assecher(i, j);
+            if(joueur.getActions()<3) {
+                Case c = joueur.getCase();
+                modele.assecher(c.getX(), c.getY());
             }
             requestFocusInWindow();
         });
 
         JButton boutonHaut = new JButton("↑");
-        boutonHaut.setBounds(100, 310, 100, 40);
+        boutonHaut.setBounds(100, 235, 100, 40);
         this.add(boutonHaut);
         boutonHaut.addActionListener(e -> {
-            int i = (joueur.getY()-15)/115;
-            int j = (joueur.getX()-15)/115;
-            if(i-1>=0 && joueur.getActions()<3){
-                modele.assecher(i-1, j);
+            Case c = joueur.getCase();
+            if(c.getX()>0 && joueur.getActions()<3){
+                modele.assecher(c.getX()-1, c.getY());
             }
             requestFocusInWindow();
         });
 
         JButton boutonBas = new JButton("↓");
-        boutonBas.setBounds(100, 390, 100, 40);
+        boutonBas.setBounds(100, 315, 100, 40);
         this.add(boutonBas);
         boutonBas.addActionListener(e -> {
-            int i = (joueur.getY()-15)/115;
-            int j = (joueur.getX()-15)/115;
-            if(i+1 < modele.TAILLE && joueur.getActions()<3){
-                modele.assecher(i+1, j);
+            Case c = joueur.getCase();
+            if(c.getX() < modele.TAILLE-1 && joueur.getActions()<3){
+                modele.assecher(c.getX()+1, c.getY());
             }
             requestFocusInWindow();
         });
 
         JButton boutonDroit = new JButton("→");
-        boutonDroit.setBounds(200, 350, 100, 40);
+        boutonDroit.setBounds(200, 275, 100, 40);
         this.add(boutonDroit);
         boutonDroit.addActionListener(e -> {
-            int i = (joueur.getY()-15)/115;
-            int j = (joueur.getX()-15)/115;
-            if(j+1<modele.TAILLE && joueur.getActions()<3){
-                modele.assecher(i, j+1);
+            Case c = joueur.getCase();
+            if(c.getY()<modele.TAILLE-1 && joueur.getActions()<3){
+                modele.assecher(c.getX(), c.getY()+1);
             }
             requestFocusInWindow();
         });
 
         JButton boutonGauche = new JButton("←");
-        boutonGauche.setBounds(0, 350, 100, 40);
+        boutonGauche.setBounds(0, 275, 100, 40);
         this.add(boutonGauche);
         boutonGauche.addActionListener(e -> {
-            int i = (joueur.getY()-15)/115;
-            int j = (joueur.getX()-15)/115;
-            if(j-1>=0 && joueur.getActions()<3){
-                modele.assecher(i, j-1);
+            Case c = joueur.getCase();
+            if(c.getY()>0 && joueur.getActions()<3){
+                modele.assecher(c.getX(), c.getY()-1);
             }
+            requestFocusInWindow();
+        });
+
+        JButton sacDeSable = new JButton("Sac de sable");
+        sacDeSable.setBounds(90, 500, 125, 40);
+        this.add(sacDeSable);
+        sacDeSable.addActionListener(e -> {
+            modele.utiliserSacDeSable();
+            requestFocusInWindow();
+        });
+
+        JButton OUI = new JButton("OUI");
+        OUI.setBounds(75, 590, 75, 40);
+        this.add(OUI);
+        OUI.addActionListener(e -> {
+            modele.sauvetage(true);
+            requestFocusInWindow();
+        });
+
+        JButton NON = new JButton("NON");
+        NON.setBounds(175, 590, 75, 40);
+        this.add(NON);
+        NON.addActionListener(e -> {
+            modele.sauvetage(false);
+            requestFocusInWindow();
+        });
+
+        JButton helico = new JButton("Hélicoptère");
+        helico.setBounds(100, 650, 100, 40);
+        this.add(helico);
+        helico.addActionListener(e -> {
+            modele.utiliserHelico();
             requestFocusInWindow();
         });
     }
@@ -176,8 +216,16 @@ class VueCommandes extends JPanel implements Observer{
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         g.setFont(new Font("Arial", Font.BOLD, 15));
-        g.drawString("Tour : joueur n°"+modele.getTour(), 100, 40);
-        g.drawString("Nb actions restantes : "+(3-modele.getJoueur(modele.getTour()).getActions()), 80, 60);
+        g.drawString("Tour : joueur n°"+modele.getTour(), 90, 30);
+        g.drawString("Nb actions restantes : "+(3-modele.getJoueur(modele.getTour()).getActions()), 65, 50);
+
+        g.drawString("Actions spéciales restantes :", 45, 425);
+        g.drawString(modele.getJoueur(modele.getTour()).getSable() +" sac de sable", 90, 445);
+        g.drawString(modele.getJoueur(modele.getTour()).getHelico()+" hélicoptère", 90, 465);
+        String choix;
+        if(modele.getJoueur(modele.getTour()).sauveur()){ choix = "OUI";
+        }else{ choix="NON";}
+        g.drawString("Sauver ses amis avec l'hélico ? : "+choix, 20, 575);
     }
 }
 
