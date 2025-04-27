@@ -3,11 +3,13 @@ import java.awt.*;
 import java.util.Random;
 
 public class Vue {
+    // Attributs
     private JFrame frame;
     private VuePlateau plateau;
     private VueCommandes commandes;
     private VueJoueurs joueurs;
 
+    // Constructeur
     public Vue(Modele modele) {
         frame = new JFrame();
         frame.setTitle("Ile interdite");
@@ -30,11 +32,13 @@ public class Vue {
 
 
 class VuePlateau extends JPanel implements Observer {
+    // Attribut
     private Modele modele;
 
+    // Constructeur
     public VuePlateau(Modele modele) {
         this.modele = modele;
-        this.addMouseListener(new Bonus(modele));
+        this.addMouseListener(new Curseur(modele));
         modele.addObserver(this);
         this.setPreferredSize(new Dimension(720, 750));
     }
@@ -43,6 +47,7 @@ class VuePlateau extends JPanel implements Observer {
 
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
+        // Affiche les cases
         for (int i = 0; i < Modele.TAILLE; i++) {
             for (int j = 0; j < Modele.TAILLE; j++) {
                 Case c = modele.getCase(i, j);
@@ -62,6 +67,7 @@ class VuePlateau extends JPanel implements Observer {
                 }
             }
         }
+        // Affiche les joueurs
         int decX=15, decY=15;
         for(int i=0; i< modele.getNbJoueurs(); i++){
             if(i==1){decY+=55;}
@@ -74,6 +80,7 @@ class VuePlateau extends JPanel implements Observer {
                 g.drawImage(new ImageIcon("Images_joueurs/Joueur"+i+".png").getImage(), 115*j.getCase().getY()+decY, 115*j.getCase().getX()+decX, 55, 55, this);
             }
         }
+        // Affiche la case séléctionnée
         if(modele.getCurseur()!=null){
             Case c = modele.getCurseur();
             g.setColor(Color.BLACK);
@@ -84,8 +91,10 @@ class VuePlateau extends JPanel implements Observer {
 
 
 class VueCommandes extends JPanel implements Observer{
+    // Attribut
     private Modele modele;
 
+    // Constructeur
     public VueCommandes(Modele modele) {
         this.modele = modele;
         modele.addObserver(this);
@@ -97,22 +106,21 @@ class VueCommandes extends JPanel implements Observer{
         this.setLayout(null);
         this.setPreferredSize(new Dimension(300, 750));
 
+        // Bouton fin de tour
         JButton boutonFinDeTour = new JButton("Fin de tour");
         boutonFinDeTour.setBounds(100, 85, 100, 40);
         this.add(boutonFinDeTour);
         boutonFinDeTour.addActionListener(e -> {
             Random rand = new Random();
-            int i = rand.nextInt(3);
-            if(i==0) {
-                modele.chercheCle();
-            }else if(i==1){
-                modele.inonder();
-            }else{
-                modele.actionSpeciales();
-            }
+            int i = rand.nextInt(4);
+            if(i==0){modele.chercheCle();}
+            if(i==1){modele.inonder();}
+            if(i==2){modele.actionSpeciale();}
+            modele.finDeTour();
             requestFocusInWindow();
         });
 
+        // Bouton pour récupérer 1 artefact
         JButton recupArtefact = new JButton("Récupérer un artefact");
         recupArtefact.setBounds(60, 160, 175, 40);
         this.add(recupArtefact);
@@ -123,6 +131,7 @@ class VueCommandes extends JPanel implements Observer{
 
         Joueur joueur = modele.getJoueur(modele.getTour());
 
+        // Bouton pour assécher 1 case
         JButton boutonAssecher = new JButton("Assécher");
         boutonAssecher.setBounds(100,275, 100, 40);
         this.add(boutonAssecher);
@@ -134,6 +143,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour assécher 1 case
         JButton boutonHaut = new JButton("↑");
         boutonHaut.setBounds(100, 235, 100, 40);
         this.add(boutonHaut);
@@ -145,6 +155,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour assécher 1 case
         JButton boutonBas = new JButton("↓");
         boutonBas.setBounds(100, 315, 100, 40);
         this.add(boutonBas);
@@ -156,6 +167,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour assécher 1 case
         JButton boutonDroit = new JButton("→");
         boutonDroit.setBounds(200, 275, 100, 40);
         this.add(boutonDroit);
@@ -167,6 +179,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour assécher 1 case
         JButton boutonGauche = new JButton("←");
         boutonGauche.setBounds(0, 275, 100, 40);
         this.add(boutonGauche);
@@ -178,6 +191,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour le sac de sable (bonus)
         JButton sacDeSable = new JButton("Sac de sable");
         sacDeSable.setBounds(90, 500, 125, 40);
         this.add(sacDeSable);
@@ -186,6 +200,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour sauver ses amis avec l'hélico (bonus)
         JButton OUI = new JButton("OUI");
         OUI.setBounds(75, 590, 75, 40);
         this.add(OUI);
@@ -194,6 +209,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour ne pas sauver ses amis avec l'hélico (bonus)
         JButton NON = new JButton("NON");
         NON.setBounds(175, 590, 75, 40);
         this.add(NON);
@@ -202,6 +218,7 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
+        // Bouton pour se sauver avec l'hélico (bonus)
         JButton helico = new JButton("Hélicoptère");
         helico.setBounds(100, 650, 100, 40);
         this.add(helico);
@@ -213,6 +230,7 @@ class VueCommandes extends JPanel implements Observer{
 
     public void update(){repaint();}
 
+    // Affichage informations du joueurs (actions restantes, ...)
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         g.setFont(new Font("Arial", Font.BOLD, 15));
@@ -231,8 +249,10 @@ class VueCommandes extends JPanel implements Observer{
 
 
 class VueJoueurs extends JPanel implements Observer{
+    // Attribut
     private Modele modele;
 
+    // Constructeur
     public VueJoueurs(Modele modele) {
         this.modele = modele;
         modele.addObserver(this);
@@ -242,6 +262,7 @@ class VueJoueurs extends JPanel implements Observer{
 
     public void update(){repaint();}
 
+    // Affiche les clés et artefacts du joueur
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         g.setFont(new Font("Arial", Font.BOLD, 15));
@@ -263,7 +284,6 @@ class VueJoueurs extends JPanel implements Observer{
                 x+=115;
             }
         }
-
         g.drawString("Artefacts du joueur en surbrillance :", 25, 340);
         x=25;
         y=350;
@@ -288,10 +308,12 @@ class VueJoueurs extends JPanel implements Observer{
 
 
 class VueFin extends JPanel implements Observer{
+    // Attributs
     private Modele modele;
     private JFrame frame;
     private boolean fin;
 
+    // Constructeur
     public VueFin(Modele modele, JFrame frame) {
         this.modele = modele;
         modele.addObserver(this);
@@ -300,6 +322,7 @@ class VueFin extends JPanel implements Observer{
         fin=false;
     }
 
+    // Réglages pour l'affichage de fin
     public void update(){
         if(!fin && (modele.perte()||modele.victoire())){
             fin = true;
@@ -310,6 +333,7 @@ class VueFin extends JPanel implements Observer{
         }
     }
 
+    // Affichage de fin (victoire ou défaite)
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         if(modele.perte()) {

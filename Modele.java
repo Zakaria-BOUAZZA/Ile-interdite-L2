@@ -2,20 +2,24 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class Modele extends Observable {
+    // Attributs
     public static final int TAILLE=6;
     private Case[][] plateau;
     private int tour;
     private Joueur[] joueurs;
     private Case curseur;
 
+    // Constructeur
     public Modele() {
+        // Création du plateau
         plateau = new Case[TAILLE][TAILLE];
-        tour = 0;
         for(int i=0; i<TAILLE; i++) {
             for(int j=0; j<TAILLE; j++) {
                 plateau[i][j] = new Case(i, j);
             }
         }
+        // Création des joueurs
+        tour = 0;
         joueurs = new Joueur[4];
         joueurs[0] = new Joueur(plateau[0][0]);
         joueurs[1] = new Joueur(plateau[0][0]);
@@ -42,12 +46,25 @@ public class Modele extends Observable {
         curseur = null;
     }
 
+    // Guetters
     public Case getCase(int i, int j){return plateau[i][j];}
     public Joueur getJoueur(int i){ return joueurs[i]; }
+    public int getNbJoueurs(){return joueurs.length;}
     public int getTour() { return tour;}
     public Case getCurseur(){return curseur;}
 
+    // Passe au joueur suivant
+    public void finDeTour(){
+        if(tour==joueurs.length-1){
+            tour = 0;
+        }else {
+            tour++;
+        }
+        joueurs[tour].setActions(0);
+        notifyObservers();
+    }
 
+    // Comportement n°1 d'une fin de tour
     public void inonder() {
         int count = 0;
         while (count < 3) {
@@ -63,26 +80,16 @@ public class Modele extends Observable {
                 plateau[i][j].setImage(1);
             }
         }
-        if(tour==joueurs.length-1){
-            tour = 0;
-        }else {
-            tour++;
-        }
-        joueurs[tour].setActions(0);
         notifyObservers();
     }
 
+    // Comportement n°2 d'une fin de tour
     public void chercheCle(){
         joueurs[tour].pioche();
-        if(tour==joueurs.length-1){
-            tour = 0;
-        }else {
-            tour++;
-        }
-        joueurs[tour].setActions(0);
         notifyObservers();
     }
 
+    // Asséche une case pour les boutons assécher
     public void assecher(int i, int j){
         if(!plateau[i][j].estSubmergee()){
             plateau[i][j].asseche();
@@ -92,6 +99,7 @@ public class Modele extends Observable {
         notifyObservers();
     }
 
+    // Le joueur se déplace sur une autre case
     public void mvmtJoueur(int dirX, int dirY){
         Joueur j = joueurs[tour];
         j.setCase(plateau[j.getCase().getX()+dirX][j.getCase().getY()+dirY]);
@@ -99,6 +107,7 @@ public class Modele extends Observable {
         notifyObservers();
     }
 
+    // Joueur récupère 1 artefact
     public void recupererArtefact(){
         TypeArtefact artefact = joueurs[tour].getCase().getArtefact();
         if(artefact!=null && joueurs[tour].echange(artefact)){
@@ -133,8 +142,7 @@ public class Modele extends Observable {
         return true;
     }
 
-    public int getNbJoueurs(){return joueurs.length;}
-
+    // Trouver si possible une case séléctionnée (bonus)
     public void curseur(int x, int y){
         int i=-1,j=-1;
         if(x>=15&&x<=125 || x>=130&&x<=240 ||x>=245&&x<=355 ||x>=360&&x<=470 ||x>=475&&x<=585 ||x>=590&&x<=700) {
@@ -147,22 +155,19 @@ public class Modele extends Observable {
         notifyObservers();
     }
 
-    public void actionSpeciales(){
+    // Octroie 1 action spéciale quelconque = 3ème comportement d'1 fin de tour (bonus)
+    public void actionSpeciale(){
         joueurs[tour].donneActionSpeciale();
-        if(tour==joueurs.length-1){
-            tour = 0;
-        }else {
-            tour++;
-        }
-        joueurs[tour].setActions(0);
         notifyObservers();
     }
 
+    // Le joueur sauve ses amis (bonus)
     public void sauvetage(boolean b){
         joueurs[tour].setSauver(b);
         notifyObservers();
     }
 
+    // Le joueur utilise 1 sac de sable (bonus)
     public void utiliserSacDeSable(){
         if(curseur!=null && !curseur.estSubmergee() && joueurs[tour].getSable()>0){
             curseur.asseche();
@@ -173,6 +178,7 @@ public class Modele extends Observable {
         notifyObservers();
     }
 
+    // Le joueur utilise 1 hélico (bonus)
     public void utiliserHelico(){
         Case depart = joueurs[tour].getCase();
         if(curseur!=null && !curseur.estSubmergee() && joueurs[tour].getHelico()>0){
@@ -188,16 +194,20 @@ public class Modele extends Observable {
     }
 }
 
+
 enum TypeArtefact{AIR, EAU, TERRE, FEU}
 enum TypeCase{TEMPLE, BASIQUE, HELIPORT}
 
+
 class Case {
+    // Attributs
     protected boolean inondee, submergee;
     private final int x, y;
     private TypeArtefact artefact;
     private TypeCase typeCase;
     private String image;
 
+    // Constructeur
     public Case(int x, int y) {
         this.inondee = false;
         this.submergee = false;
@@ -209,36 +219,38 @@ class Case {
         image = rand.nextInt(6)+"0";
     }
 
+    // Guetters
     public int getX(){return x;}
     public int getY(){return y;}
     public boolean estInondee(){return inondee;}
     public boolean estSubmergee() {return submergee;}
-
     public TypeArtefact getArtefact(){return artefact;}
     public String getImage(){return image;}
     public TypeCase getTypeCase(){return typeCase;}
 
+    // Setters
+    public void setArtefact(TypeArtefact a){artefact=a;}
+    public void setTypeCase(TypeCase c){typeCase = c;}
+    public void setImage(int n){image = ""+image.charAt(0)+n;}
     public void asseche(){inondee = false;}
+    public void inonde(){inondee = true;}
 
+    // Submerge la case
     public void submerge(){
         submergee = true;
         inondee = false;
     }
-
-    public void inonde(){inondee = true;}
-
-    public void setArtefact(TypeArtefact a){artefact=a;}
-    public void setTypeCase(TypeCase c){typeCase = c;}
-    public void setImage(int n){image = ""+image.charAt(0)+n;}
 }
 
 
 class Joueur{
+    // Attributs
     private int actions, sable, helico;
     private ArrayList<TypeArtefact> clefs, artefacts;
     private Case c;
     private boolean sauver;
 
+    // Constructeur
     public Joueur(Case c){
         actions = 0;
         clefs = new ArrayList<>();
@@ -249,20 +261,30 @@ class Joueur{
         sauver=false;
     }
 
+    // Guetters
+    public Case getCase(){return c;}
     public int getActions(){return actions;}
     public ArrayList<TypeArtefact> getClefs(){return clefs;}
     public ArrayList<TypeArtefact> getArtefacts(){return artefacts;}
+    public boolean sauveur(){return sauver;}
+    public int getSable(){return sable;}
+    public int getHelico(){return helico;}
 
+    // Setters
     public void setActions(int actions){this.actions=actions;}
+    public void setCase(Case c){this.c = c;}
 
+    // Ajoute 1 clé de type aléatoire
     public void pioche(){
         Random rand = new Random();
-        if(rand.nextBoolean()){
-            int i = rand.nextInt(4);
-            clefs.add(TypeArtefact.values()[i]);
-        }
+        int i = rand.nextInt(4);
+        clefs.add(TypeArtefact.values()[i]);
     }
 
+    // Ajoute 1 artefact aux possessions du joueur
+    public void addArtefact(TypeArtefact a){artefacts.add(a);}
+
+    // Echange 1 clé avec un artefact correspondant
     public boolean echange(TypeArtefact a){
         for(int i=0; i<clefs.size(); i++){
             if(clefs.get(i)==a){
@@ -274,28 +296,20 @@ class Joueur{
         return false;
     }
 
-    public void addArtefact(TypeArtefact a){artefacts.add(a);}
-
+    // Ajoute 1 action spéciale (bonus)
     public void donneActionSpeciale(){
         Random rand = new Random();
-        int i = rand.nextInt(3);
-        if(i==0){
+        if(rand.nextBoolean()){
             sable++;
-        }
-        if(i==1){
+        }else{
             helico++;
         }
     }
 
+    // Consommation d'1 action spéciale (bonus)
     public void consommeHelico(){helico--;}
     public void consommeSacDeSable(){sable--;}
 
-    public int getSable(){return sable;}
-    public int getHelico(){return helico;}
-
-    public boolean sauveur(){return sauver;}
+    // Le joueur veut sauver ses amis avec l'hélico (bonus)
     public void setSauver(boolean b){ sauver=b;}
-
-    public Case getCase(){return c;}
-    public void setCase(Case c){this.c = c;}
 }
