@@ -297,7 +297,7 @@ class Joueur{
     // Echange 1 clé avec un artefact correspondant
     public boolean echange(TypeArtefact a){
         for(int i=0; i<clefs.size(); i++){
-            if(clefs.get(i)==a){
+            if(clefs.get(i)==a && actions<3){
                 clefs.remove(i);
                 actions++;
                 return true;
