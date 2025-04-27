@@ -55,12 +55,13 @@ public class Modele extends Observable {
 
     // Passe au joueur suivant
     public void finDeTour(){
+        joueurs[tour].setActions(0);
         if(tour==joueurs.length-1){
             tour = 0;
         }else {
             tour++;
         }
-        joueurs[tour].setActions(0);
+        curseur = null;
         notifyObservers();
     }
 
@@ -90,12 +91,15 @@ public class Modele extends Observable {
     }
 
     // Asséche une case pour les boutons assécher
-    public void assecher(int i, int j){
-        if(!plateau[i][j].estSubmergee()){
-            plateau[i][j].asseche();
-            plateau[i][j].setImage(0);
+    public void assecher(int dirX, int dirY){
+        int x = joueurs[tour].getCase().getX();
+        int y = joueurs[tour].getCase().getY();
+        if(joueurs[tour].getActions()<3 && x+dirX>=0 && x+dirX<TAILLE && y+dirY>=0 && y+dirY<TAILLE && plateau[x+dirX][y+dirY].estInondee()){
+            plateau[x+dirX][y+dirY].asseche();
+            plateau[x+dirX][y+dirY].setImage(0);
             joueurs[tour].setActions(joueurs[tour].getActions()+1);
         }
+        curseur = null;
         notifyObservers();
     }
 
@@ -104,6 +108,7 @@ public class Modele extends Observable {
         Joueur j = joueurs[tour];
         j.setCase(plateau[j.getCase().getX()+dirX][j.getCase().getY()+dirY]);
         j.setActions(j.getActions()+1);
+        curseur = null;
         notifyObservers();
     }
 
@@ -113,6 +118,7 @@ public class Modele extends Observable {
         if(artefact!=null && joueurs[tour].echange(artefact)){
             joueurs[tour].addArtefact(artefact);
         }
+        curseur = null;
         notifyObservers();
     }
 
@@ -151,7 +157,11 @@ public class Modele extends Observable {
         if(y>=15&&y<=125 ||y>=130&&y<=240 ||y>=245&&y<=355 ||y>=360&&y<=470 ||y>=475&&y<=585 ||y>=590&&y<=700) {
             i=(y-15)/115;
         }
-        if(i!=-1&&j!=-1){curseur = plateau[i][j];}
+        if(i!=-1&&j!=-1 && plateau[i][j]!=curseur){
+            curseur = plateau[i][j];
+        }else{
+            curseur=null;
+        }
         notifyObservers();
     }
 
@@ -173,8 +183,8 @@ public class Modele extends Observable {
             curseur.asseche();
             curseur.setImage(0);
             joueurs[tour].consommeSacDeSable();
-            curseur = null;
         }
+        curseur = null;
         notifyObservers();
     }
 

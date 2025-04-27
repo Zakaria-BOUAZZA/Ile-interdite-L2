@@ -84,6 +84,8 @@ class VuePlateau extends JPanel implements Observer {
         if(modele.getCurseur()!=null){
             Case c = modele.getCurseur();
             g.setColor(Color.BLACK);
+            Graphics2D g2d = (Graphics2D) g;
+            g2d.setStroke(new BasicStroke(3));
             g.drawRect(15+115*c.getY(), 15+115*c.getX(), 110, 110);
         }
     }
@@ -129,65 +131,48 @@ class VueCommandes extends JPanel implements Observer{
             requestFocusInWindow();
         });
 
-        Joueur joueur = modele.getJoueur(modele.getTour());
-
-        // Bouton pour assécher 1 case
+        // Bouton pour assécher la case où est le joueur
         JButton boutonAssecher = new JButton("Assécher");
         boutonAssecher.setBounds(100,275, 100, 40);
         this.add(boutonAssecher);
         boutonAssecher.addActionListener(e -> {
-            if(joueur.getActions()<3) {
-                Case c = joueur.getCase();
-                modele.assecher(c.getX(), c.getY());
-            }
+            modele.assecher(0,0);
             requestFocusInWindow();
         });
 
-        // Bouton pour assécher 1 case
+        // Bouton pour assécher 1 case au dessus du joueur
         JButton boutonHaut = new JButton("↑");
         boutonHaut.setBounds(100, 235, 100, 40);
         this.add(boutonHaut);
         boutonHaut.addActionListener(e -> {
-            Case c = joueur.getCase();
-            if(c.getX()>0 && joueur.getActions()<3){
-                modele.assecher(c.getX()-1, c.getY());
-            }
+            modele.assecher(-1,0);
             requestFocusInWindow();
         });
 
-        // Bouton pour assécher 1 case
+        // Bouton pour assécher 1 case en dessous du joueur
         JButton boutonBas = new JButton("↓");
         boutonBas.setBounds(100, 315, 100, 40);
         this.add(boutonBas);
         boutonBas.addActionListener(e -> {
-            Case c = joueur.getCase();
-            if(c.getX() < modele.TAILLE-1 && joueur.getActions()<3){
-                modele.assecher(c.getX()+1, c.getY());
-            }
+            modele.assecher(1,0);
             requestFocusInWindow();
         });
 
-        // Bouton pour assécher 1 case
+        // Bouton pour assécher 1 case à droite du joueur
         JButton boutonDroit = new JButton("→");
         boutonDroit.setBounds(200, 275, 100, 40);
         this.add(boutonDroit);
         boutonDroit.addActionListener(e -> {
-            Case c = joueur.getCase();
-            if(c.getY()<modele.TAILLE-1 && joueur.getActions()<3){
-                modele.assecher(c.getX(), c.getY()+1);
-            }
+            modele.assecher(0,1);
             requestFocusInWindow();
         });
 
-        // Bouton pour assécher 1 case
+        // Bouton pour assécher 1 case à gauche du joueur
         JButton boutonGauche = new JButton("←");
         boutonGauche.setBounds(0, 275, 100, 40);
         this.add(boutonGauche);
         boutonGauche.addActionListener(e -> {
-            Case c = joueur.getCase();
-            if(c.getY()>0 && joueur.getActions()<3){
-                modele.assecher(c.getX(), c.getY()-1);
-            }
+            modele.assecher(0,-1);
             requestFocusInWindow();
         });
 
@@ -220,7 +205,7 @@ class VueCommandes extends JPanel implements Observer{
 
         // Bouton pour se sauver avec l'hélico (bonus)
         JButton helico = new JButton("Hélicoptère");
-        helico.setBounds(100, 650, 100, 40);
+        helico.setBounds(115, 650, 100, 40);
         this.add(helico);
         helico.addActionListener(e -> {
             modele.utiliserHelico();
@@ -238,8 +223,8 @@ class VueCommandes extends JPanel implements Observer{
         g.drawString("Nb actions restantes : "+(3-modele.getJoueur(modele.getTour()).getActions()), 65, 50);
 
         g.drawString("Actions spéciales restantes :", 45, 425);
-        g.drawString(modele.getJoueur(modele.getTour()).getSable() +" sac de sable", 90, 445);
-        g.drawString(modele.getJoueur(modele.getTour()).getHelico()+" hélicoptère", 90, 465);
+        g.drawString(modele.getJoueur(modele.getTour()).getSable() +" sac de sable", 100, 445);
+        g.drawString(modele.getJoueur(modele.getTour()).getHelico()+" hélicoptère", 100, 465);
         String choix;
         if(modele.getJoueur(modele.getTour()).sauveur()){ choix = "OUI";
         }else{ choix="NON";}
@@ -257,7 +242,7 @@ class VueJoueurs extends JPanel implements Observer{
         this.modele = modele;
         modele.addObserver(this);
         this.setLayout(null);
-        this.setPreferredSize(new Dimension(490, 640));
+        this.setPreferredSize(new Dimension(490, 750));
     }
 
     public void update(){repaint();}
@@ -266,8 +251,8 @@ class VueJoueurs extends JPanel implements Observer{
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         g.setFont(new Font("Arial", Font.BOLD, 15));
-        g.drawString("Clefs du joueur en surbrillance :", 25, 40);
-        int x=25, y=50;
+        g.drawString("Clefs du joueur en surbrillance :", 25, 30);
+        int x=25, y=40;
         for(int i=0; i<modele.getJoueur(modele.getTour()).getClefs().size(); i++) {
             if(modele.getJoueur(modele.getTour()).getClefs().get(i) == TypeArtefact.FEU){
                 g.drawImage(new ImageIcon("Images_clefs/Clef_de_feu.png").getImage(), x, y, 110, 110, this);
@@ -284,9 +269,9 @@ class VueJoueurs extends JPanel implements Observer{
                 x+=115;
             }
         }
-        g.drawString("Artefacts du joueur en surbrillance :", 25, 340);
+        g.drawString("Artefacts du joueur en surbrillance :", 25, 375);
         x=25;
-        y=350;
+        y=385;
         for(int i=0; i<modele.getJoueur(modele.getTour()).getArtefacts().size(); i++) {
             if(modele.getJoueur(modele.getTour()).getArtefacts().get(i) == TypeArtefact.FEU){
                 g.drawImage(new ImageIcon("Images_artefacts/Artefact_de_feu.png").getImage(), x, y, 110, 110, this);

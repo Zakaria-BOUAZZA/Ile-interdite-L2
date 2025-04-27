@@ -5,7 +5,9 @@ Groupe 3
 
 I - Introduction
 
-Pour introduire ce README, pour ce projet nous avons misé sur la simplicité et la robustesse du code. Nous avons aussi rapporté nos touches de créativité notamment avec l'habillage graphique... Nous nous sommes réparti le travail équitablement de sorte à ne pas prendre du retard sur le projet. Nous avons aussi veillé à respecter le modèle-vue-controleur (MVC) dans notre projet.
+Pour introduire ce README, pour ce projet nous avons misé sur la simplicité et la robustesse du code. Nous avons aussi apporté nos touches de créativité notamment avec l'habillage graphique... Nous nous sommes réparti le travail équitablement de sorte à ne pas prendre du retard sur le projet. Nous avons aussi veillé à respecter le modèle-vue-controleur (MVC) dans notre projet.
+
+Des tests que nous avons ajouté nous on particulièrement aidés à trouver rapidement les problèmes que l'on rencontrait quand on changait du code à l'intérieur d'une méthode par exemple.
 
 
 
