@@ -17,9 +17,9 @@ Tout d'abord, en ce qui concerne le modèle, nous avons placé des cases (6x6 au
 
 Nous avons rajouté 2 enum. Le 1er TypeCase pour savoir si la case est basique, un temple ou un héliport. Et un 2ème TypeArtefact pour savoir dans le cas où la case est un temple de feu, terre,... Ce 2ème enum est aussi utilisé pour les joueurs pour déterminer les types d'artefacts et clefs qu'ils possèdent.
 
-Ensuite nous avons fait en sorte que le jeu puisse supporte de 1 à 4 joueurs. Pour ce faire, nous avons rejouté un tableau joueurs dans la classe Modele répértoriant tout les joueurs qu'on souhaite avoir. Chaque joueurs possède un attribut de type Case qui correspond à la case où ils se trouvent. Nous avons aussi rajouter toutes les possessions que le joeurs peu avoir (clés, artefacts, ...). Le programme sait quel est le joeur qui est entrain de jouer à l'aide d'un attribut tour dans la classe Modele qui correspond à l'indice du joueur concernant dans le tableau répértoriant joueurs. 
+Ensuite nous avons fait en sorte que le jeu puisse supporter de 1 à 4 joueurs. Pour ce faire, nous avons rajouté un tableau joueurs dans la classe Modele répértoriant tout les joueurs qu'on souhaite avoir. Chaque joueur possède un attribut de type Case qui correspond à la case où il se trouve. Nous avons aussi rajouté toutes les possessions que le joueur peu avoir (clés, artefacts, ...). Le programme sait quel est le joueur qui est entrain de jouer à l'aide d'un attribut tour dans la classe Modele qui correspond à l'indice du joueur concerné dans le tableau répértoriant les joueurs. 
 
-Enfin pour cette partie, dans la classe Modele nous avons pris soin de code deux méthodes victoire() et perte() qui vérifie à chaque fois les conditions d'échec ou de victoire.
+Enfin pour cette partie, dans la classe Modele nous avons pris soin de coder 2 méthodes victoire() et perte() qui vérifient à chaque fois les conditions d'échec ou de victoire.
 
 
 
@@ -27,10 +27,10 @@ III - Commandes
 
 Pour les mouvements des joueurs, nous avons choisi de les actionner avec les 4 touches directionnelles du clavier à l'aide d'un keyListener.
 
-Ensuite, nous avons rajouter divers boutons (JButton) :
+Ensuite, nous avons rajouté divers boutons (JButton) :
             - Fin de tour -> met fin au tour du joueur courant et déclenche aléatoirement une montée des eaux sur 3 cases
-                             aléatoires du plateau soit cherche soit rien
-            - Récupérer un artefact -> le joueur récupére un artefact si il possède la clé et se trouve sur le temple associé.
+                             aléatoires du plateau soit cherche une clé pour le donner au joueur soit ne rien faire
+            - Récupérer un artefact -> le joueur récupére un artefact s'il possède la clé et se trouve sur le temple associé.
             - Assécher -> le joueur peut assécher la zone sur laquelle il se trouve ou une zone adjacente si elle n'est toujours
                           pas submergée
 
@@ -40,11 +40,11 @@ IV - Habillage graphique
 
 Tout d'abord nous avons eu l'idée de créer toute les images des cases (incluant les temples et l'héliport), des artefacts, des clefs et des joueurs.
 
-Pour l'affichage des cases nous avons crée nos images nous même sur Canva. Chaque case s'est vu attribuée un String via un attribut image contenant 2 chiffres : le 1er pour identifier l'image (image n°1 par exemple) et le 2ème pour identifier l'état où elle se trouve (inondée,...). Chaque image de cases est présente 3 fois dans l'ensemble d'image que l'on utilise pour représenter la case sèche, inondée et submergée. Pour les cases spéciales comme les temples ou l'héliport, nous avons récupéré uniquement le 2ème chiffre du String pour l'état de la case + la suite du nom de l'image (2_Temple_de_feu par exemple qui est submergé). Voici les chiffres représentant l'état d'une case : - 0 = sèche                                        
+Pour l'affichage des cases nous avons crée nos images nous même sur Canva. Chaque case s'est vu attribuée un String via un attribut image contenant 2 chiffres : le 1er pour identifier l'image (image n°1 par exemple) et le 2ème pour identifier l'état où elle se trouve (inondée,...). Chaque image de case est présente 3 fois dans l'ensemble d'image que l'on utilise pour représenter la case sèche, inondée et submergée. Pour les cases spéciales comme les temples ou l'héliport, nous avons récupéré uniquement le 2ème chiffre du String pour l'état de la case + la suite du nom de l'image (2_Temple_de_feu par exemple qui est submergé). Voici les chiffres représentant l'état d'une case : - 0 = sèche                                        
                                           - 1 = inondée
                                           - 2 = submergée
 
-Ensuite, les artefacts et clefs que peut possèder le joueur on aussi étés fait sur Canva.
+Ensuite, les artefacts et clefs que peut posséder le joueur on aussi étés faites sur Canva.
 
 Pour les joueurs, nous avons trouvé une façon originale de les représenter : 1 crocodile, 1 frite, 1 balle de golf et 1 hamster.
 Pour représenter le joueur qui est entrain de jouer son tour, un V en vert est posée sur le joueur.
@@ -61,10 +61,8 @@ Nous avons choisi de rajouter un bonus dans notre jeu qui est les actions spéci
 
 Pour commencer, nous avons rajouter la possibilité de séléctionner une case en cliquant dessus : un encadré noir se place autour de la case concernée.
 
-Ensuite, nous avons étendu l'action du bouton fin de tour pour rajouter la possibilité de donner une action spéciale (1 sac de sable ou 1 hélicoptère). L'affichage montre au joueur qui a le tour combien de ces 2 types d'actions spéciales lui reste.
+Ensuite, nous avons étendu l'action du bouton fin de tour pour rajouter la possibilité de donner une action spéciale (1 sac de sable ou 1 hélicoptère). L'affichage montre au joueur qui a le tour combien de ces 2 types d'actions spéciales lui reste-t-il.
 
-Le joueur à la possibilité de sauver ses amis présent sur la même case que lui. La question lui est posé dans l'affichage et l'utilisateur doit répondre par oui ou par non en appuyant sur 1 des deux boutons.
+Le joueur à la possibilité de sauver ses amis présent sur la même case que lui. La question lui est posée dans l'affichage et l'utilisateur doit répondre par oui ou par non en appuyant sur 1 des deux boutons.
 
 Après avoir séléctionné une case non submergé, le joueur peut assécher ou s'envoler vers cette zone en cliquant sur les boutons respectifs s'il lui reste biensur 1 action spéciale (1 sac de sable ou 1 hélicoptère en fonction du choix de l'utilisateur).
-
-
